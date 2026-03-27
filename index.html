@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>致我最爱的你</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #ffeef2; /* 浪漫浅粉色 */
+            background: linear-gradient(to bottom, #ffafbd, #ffc3a0);
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+
+        #canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            z-index: 10;
+            width: 100%;
+        }
+
+        /* 核心爱心动画 */
+        .heart-box {
+            position: relative;
+            width: 100px;
+            height: 90px;
+            margin: 0 auto 30px;
+            animation: pulse 1.5s infinite;
+        }
+
+        .heart-box:before,
+        .heart-box:after {
+            content: "";
+            position: absolute;
+            left: 50px;
+            top: 0;
+            width: 50px;
+            height: 80px;
+            background: #ff4d6d;
+            border-radius: 50px 50px 0 0;
+            transform: rotate(-45deg);
+            transform-origin: 0 100%;
+            box-shadow: 0 0 40px #ff4d6d;
+        }
+
+        .heart-box:after {
+            left: 0;
+            transform: rotate(45deg);
+            transform-origin: 100% 100%;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+            100% { transform: scale(1); }
+        }
+
+        /* 文字样式 */
+        .title {
+            font-size: 3rem;
+            color: #fff;
+            text-shadow: 2px 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            min-height: 1.2em;
+        }
+
+        .message {
+            font-size: 1.2rem;
+            color: #fff;
+            line-height: 1.8;
+            opacity: 0;
+            transition: opacity 2s;
+        }
+
+        .footer {
+            position: absolute;
+            bottom: 20px;
+            width: 100%;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="canvas"></canvas>
+
+    <div class="container">
+        <div class="heart-box"></div>
+        <!-- 请在此处修改名字 -->
+        <h1 class="title" id="typewriter"></h1>
+        <div class="message" id="message">
+            遇见你是我这辈子最幸运的事。<br>
+            想陪你走过四季，看遍世间风景。<br>
+            往后余生，风雪是你，平淡是你。
+        </div>
+    </div>
+
+    <div class="footer">点击屏幕 传送爱意 ❤️</div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let particles = [];
+
+        // 修改这里的内容
+        const name = "黄喜"; 
+        const loveText = `${name}，我爱你`;
+
+        function init() {
+            resize();
+            createParticles();
+            animate();
+            typeWriter();
+        }
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+
+        window.addEventListener('resize', resize);
+
+        // 爱心粒子类
+        class Particle {
+            constructor(x, y, size, speedX, speedY, opacity) {
+                this.x = x;
+                this.y = y;
+                this.size = size;
+                this.speedX = speedX;
+                this.speedY = speedY;
+                this.opacity = opacity;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                // 绘制一个小爱心
+                const d = this.size;
+                ctx.bezierCurveTo(-d / 2, -d / 2, -d, d / 3, 0, d);
+                ctx.bezierCurveTo(d, d / 3, d / 2, -d / 2, 0, 0);
+                ctx.fillStyle = `rgba(255, 182, 193, ${this.opacity})`;
+                ctx.fill();
+                ctx.restore();
+            }
+
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.y < -20) this.y = height + 20;
+                if (this.x > width + 20) this.x = -20;
+                if (this.x < -20) this.x = width + 20;
+            }
+        }
+
+        function createParticles() {
+            for (let i = 0; i < 50; i++) {
+                const size = Math.random() * 15 + 10;
+                const x = Math.random() * width;
+                const y = Math.random() * height;
+                const speedX = Math.random() * 2 - 1;
+                const speedY = -(Math.random() * 1 + 1);
+                const opacity = Math.random() * 0.5 + 0.3;
+                particles.push(new Particle(x, y, size, speedX, speedY, opacity));
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animate);
+        }
+
+        // 打字机效果
+        let i = 0;
+        function typeWriter() {
+            if (i < loveText.length) {
+                document.getElementById("typewriter").innerHTML += loveText.charAt(i);
+                i++;
+                setTimeout(typeWriter, 200);
+            } else {
+                document.getElementById("message").style.opacity = 1;
+            }
+        }
+
+        // 点击屏幕产生更多爱心
+        window.addEventListener('click', (e) => {
+            for(let j=0; j<8; j++) {
+                const size = Math.random() * 20 + 10;
+                const speedX = Math.random() * 6 - 3;
+                const speedY = Math.random() * 6 - 3;
+                const p = new Particle(e.clientX, e.clientY, size, speedX, speedY, 1);
+                particles.push(p);
+                // 3秒后移除多余粒子，防止卡顿
+                setTimeout(() => {
+                    particles.shift();
+                }, 3000);
+            }
+        });
+
+        init();
+    </script>
+</body>
+</html>
